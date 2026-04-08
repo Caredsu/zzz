@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Message For You</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6d28d9;
+            --secondary-color: #8b5cf6;
+            --accent-color: #ff69b4;
+            --dark-bg: #0f0f1e;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Animated Gradient Background */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                #0f0f1e 0%,
+                #1a0f3d 25%,
+                #2d1b5e 50%,
+                #1a0f3d 75%,
+                #0f0f1e 100%
+            );
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Floating Particles Background Effect */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Main Container */
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        /* Card Styling - Glassmorphism */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(109, 40, 217, 0.2);
+            text-align: center;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Icon Animation */
+        .icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Title Styling */
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 40px;
+            letter-spacing: 0.5px;
+            animation: fadeIn 0.8s ease-out 0.2s backwards;
+        }
+
+        /* Hidden Message Container */
+        .message-container {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            width: 40px;
+            height: 40px;
+            position: absolute;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 100%;
+            height: 100%;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #8b5cf6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Message Text */
+        .message-text {
+            color: #e9d5ff;
+            font-size: 16px;
+            line-height: 1.8;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .message-text.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Heartbeat Glow Animation */
+        @keyframes heartbeat {
+            0%, 100% {
+                text-shadow: 0 0 5px rgba(139, 92, 246, 0.5);
+            }
+            25% {
+                text-shadow: 0 0 20px rgba(139, 92, 246, 0.8),
+                            0 0 30px rgba(255, 105, 180, 0.6);
+            }
+            50% {
+                text-shadow: 0 0 30px rgba(139, 92, 246, 1),
+                            0 0 40px rgba(255, 105, 180, 0.8);
+            }
+            75% {
+                text-shadow: 0 0 20px rgba(139, 92, 246, 0.8),
+                            0 0 30px rgba(255, 105, 180, 0.6);
+            }
+        }
+
+        .message-text.visible {
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+
+        /* Button Styling */
+        .btn {
+            background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(109, 40, 217, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(109, 40, 217, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn.revealed {
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Footer */
+        .footer {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 30px;
+            animation: fadeIn 1s ease-out 0.6s backwards;
+        }
+
+        .footer a {
+            color: #8b5cf6;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: #c4b5fd;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .card {
+                padding: 30px 20px;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .message-text {
+                font-size: 15px;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                font-size: 14px;
+            }
+        }
+
+        /* Mobile Optimizations */
+        @media (max-height: 600px) {
+            .card {
+                padding: 30px;
+            }
+
+            .message-container {
+                min-height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background"></div>
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Audio Element -->
+    <audio id="revealAudio" preload="auto">
+        <source src="Fitterkarma - Kalapastangan (Trend Lyrics Loop).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="card">
+            <!-- Icon -->
+            <div class="icon">💌</div>
+
+            <!-- Title -->
+            <h1 class="title">A Message For You</h1>
+
+            <!-- Message Container -->
+            <div class="message-container">
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                </div>
+<p class="message-text" id="messageText">
+Even when you're exhausted, keep going.
+All your hard work will pay off someday.
+Stay strong — you're closer than you think. 💙
+</p>
+            </div>
+
+            <!-- Button -->
+            <button class="btn" id="revealBtn">Open Message</button>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p>✨ Scan the QR code to unlock this message ✨</p>
+                <p style="margin-top: 10px; font-size: 11px;">
+                    💡 <em>This page can be hosted on GitHub Pages and converted into a QR code for easy sharing</em>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== Configuration ====================
+        // This page is designed to be deployed to GitHub Pages or any static hosting service.
+        // To use with QR codes:
+        // 1. Deploy this HTML file to GitHub Pages or similar hosting
+        // 2. Get the URL (e.g., https://username.github.io/confess/index.html)
+        // 3. Use a QR code generator to create a QR code from that URL
+        // 4. Users can then scan the QR code to view this motivational message
+
+        // ==================== Particles Background ====================
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = Math.min(50, Math.max(20, Math.floor(window.innerWidth / 20)));
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animation = `float ${20 + Math.random() * 10}s infinite`;
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // ==================== Message Reveal Logic ====================
+        let messageRevealed = false;
+
+        const revealBtn = document.getElementById('revealBtn');
+        const messageText = document.getElementById('messageText');
+        const loadingSpinner = document.getElementById('loading');
+
+        revealBtn.addEventListener('click', revealMessage);
+
+        function revealMessage() {
+            if (messageRevealed) return;
+
+            messageRevealed = true;
+
+            // Show loading animation
+            loadingSpinner.classList.add('active');
+            revealBtn.disabled = true;
+
+            // Simulate loading delay (1.5 seconds)
+            setTimeout(() => {
+                // Hide loading animation
+                loadingSpinner.classList.remove('active');
+
+                // Show message with animation
+                messageText.classList.add('visible');
+
+                // Play sound effect (optional)
+                playRevealSound();
+
+                // Update button
+                revealBtn.textContent = 'Stay Strong 💙';
+                revealBtn.classList.add('revealed');
+                revealBtn.disabled = false;
+            }, 1500);
+        }
+
+        // ==================== Sound Effect ====================
+        function playRevealSound() {
+            // Play the MP3 audio file
+            try {
+                const audioElement = document.getElementById('revealAudio');
+                if (audioElement) {
+                    audioElement.currentTime = 0; // Reset to start
+                    audioElement.play().catch(() => {
+                        // Fallback to Web Audio API if file fails to play
+                        playFallbackSound();
+                    });
+                }
+            } catch (e) {
+                playFallbackSound();
+            }
+        }
+
+        // Fallback sound using Web Audio API
+        function playFallbackSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                // Soft bell-like sound
+                oscillator.frequency.setValueAtTime(528, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.5);
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('Audio playback not supported');
+            }
+        }
+
+        // ==================== Keyboard Event ====================
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' || e.code === 'Space') {
+                revealBtn.click();
+            }
+        });
+
+        // ==================== Initialization ====================
+        window.addEventListener('load', () => {
+            createParticles();
+        });
+
+        // Recreate particles on window resize
+        window.addEventListener('resize', () => {
+            document.getElementById('particles').innerHTML = '';
+            createParticles();
+        });
+
+        // ==================== QR Code Deployment Guide ====================
+        /*
+        To deploy this page and create a QR code:
+
+        Option 1: GitHub Pages
+        1. Create a GitHub repository
+        2. Add this HTML file to the repository
+        3. Enable GitHub Pages in repository settings
+        4. Use the GitHub Pages URL to generate a QR code
+
+        Option 2: Any Web Hosting
+        1. Upload this HTML file to any web server
+        2. Copy the public URL
+        3. Generate QR code from the URL
+
+        QR Code Generators:
+        - https://qr-code-generator.com/
+        - https://www.qr-code-generator.de/
+        - https://qr.io/
+
+        Usage:
+        - Users can scan the QR code with their phone camera
+        - It will open this page and show the motivational message
+        - Perfect for sharing inspiration with friends and family!
+        */
+    </script>
+</body>
+</html>
